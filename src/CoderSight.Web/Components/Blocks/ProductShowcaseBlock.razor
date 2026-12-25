@@ -20,8 +20,10 @@
                     <li class="flex items-start gap-4 py-5 border-b border-brand-border">
                         @if (!string.IsNullOrEmpty(product.ImageUrl))
                         {
-                            <img src="@product.ImageUrl" alt="@product.Title" loading="lazy"
-                                 class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-brand border border-brand-border" />
+                            <button type="button" class="cs-preview-btn shrink-0" data-cs-preview="@product.ImageUrl">
+                                <img src="@product.ImageUrl" alt="@product.Title" loading="lazy"
+                                     class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-brand border border-brand-border" />
+                            </button>
                         }
                         <div class="flex-1 min-w-0 flex items-baseline gap-4">
                             <div class="flex-1 min-w-0">
@@ -91,7 +93,9 @@
                         @if (!string.IsNullOrEmpty(product.ImageUrl))
                         {
                             <div class="cs-product-img-wrap">
-                                <img src="@product.ImageUrl" alt="@product.Title" class="cs-product-img" />
+                                <button type="button" class="cs-preview-btn w-full" data-cs-preview="@product.ImageUrl">
+                                    <img src="@product.ImageUrl" alt="@product.Title" class="cs-product-img" />
+                                </button>
                             </div>
                         }
                         <div class="cs-product-body">

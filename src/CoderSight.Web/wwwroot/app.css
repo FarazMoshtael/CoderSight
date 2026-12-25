@@ -87,3 +87,13 @@
 
 /* Arrows that point "forward" flip in right-to-left pages */
 [dir="rtl"] .cs-arrow { display: inline-block; transform: scaleX(-1); }
+
+/* Click-to-preview for images (see js/site.js) */
+.cs-preview-btn { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.cs-preview-btn:focus-visible { outline: 2px solid rgb(var(--cs-primary)); outline-offset: 2px; }
+/* margin:auto is explicit because the Tailwind reset removes the dialog's default centering */
+dialog.cs-preview { margin: auto; padding: 0; border: 0; background: transparent; max-width: 92vw; max-height: 92vh; overflow: visible; }
+dialog.cs-preview::backdrop { background: rgba(0, 0, 0, 0.8); }
+dialog.cs-preview img { display: block; max-width: 92vw; max-height: 84vh; min-width: min(20rem, 92vw); object-fit: contain; border-radius: var(--cs-radius); }
+.cs-preview-close { display: block; margin-inline-start: auto; margin-bottom: 0.5rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.95); color: #111; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+html:has(dialog.cs-preview[open]) { overflow: hidden; }
