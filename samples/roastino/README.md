@@ -36,7 +36,7 @@ mode stays on with `fa` as the default and only culture; the language toggle hid
 ## Placeholders to replace
 
 - The three gallery images and three bean images are drawn placeholders. Replace the files with real photos (same names) or change them in the admin.
-- Menu prices are empty. Add them per item in the admin (Menu page > product blocks), or in `gen_seed.py`.
+- Menu prices are empty. Add them per item in the admin (Menu page > product blocks > Prices), or in `gen_seed.py`. A drink can have several prices, each with a short description, e.g. `"prices": [{"label": "کوچک", "price": "۱۳۵"}, {"label": "بزرگ", "price": "۱۶۰"}]`. A single price with no description can still go in `"price"`.
 - Address, hours, phone, Instagram and email come from the variables above.
 
 ## Known gaps
