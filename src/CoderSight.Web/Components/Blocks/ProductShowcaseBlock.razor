@@ -38,15 +38,33 @@
                                 <p class="text-sm text-brand-slate leading-relaxed mt-1">@product.Description</p>
                             }
                         </div>
-                        @if (!string.IsNullOrEmpty(product.Price))
+                        @{ var listPrices = product.GetDisplayPrices(); }
+                        @if (listPrices.Count == 1 && string.IsNullOrWhiteSpace(listPrices[0].Label))
                         {
                             <p class="shrink-0 whitespace-nowrap font-bold text-brand-blue">
-                                @product.Price
-                                @if (!string.IsNullOrEmpty(product.OriginalPrice))
+                                @listPrices[0].Price
+                                @if (!string.IsNullOrEmpty(listPrices[0].OriginalPrice))
                                 {
-                                    <span class="ms-1 text-xs font-normal text-brand-slate line-through">@product.OriginalPrice</span>
+                                    <span class="ms-1 text-xs font-normal text-brand-slate line-through">@listPrices[0].OriginalPrice</span>
                                 }
                             </p>
+                        }
+                        else if (listPrices.Count > 0)
+                        {
+                            @* Several prices: one "label  price" line each, stacked at the end of the row. *@
+                            <dl class="shrink-0 grid grid-cols-[auto_auto] gap-x-3.5 gap-y-0.5 items-baseline m-0">
+                                @foreach (var price in listPrices)
+                                {
+                                    <dt class="text-[13px] text-brand-slate whitespace-nowrap">@price.Label</dt>
+                                    <dd class="m-0 text-end whitespace-nowrap font-bold text-brand-blue">
+                                        @if (!string.IsNullOrEmpty(price.OriginalPrice))
+                                        {
+                                            <span class="me-1 text-xs font-normal text-brand-slate line-through">@price.OriginalPrice</span>
+                                        }
+                                        @price.Price
+                                    </dd>
+                                }
+                            </dl>
                         }
                     </li>
                 }
@@ -97,14 +115,37 @@
                             {
                                 <p class="cs-product-desc">@product.Description</p>
                             }
-                            <div class="cs-product-footer">
-                                @if (!string.IsNullOrEmpty(product.Price))
+                            @{
+                                var cardPrices = product.GetDisplayPrices();
+                                var singlePrice = cardPrices.Count == 1 && string.IsNullOrWhiteSpace(cardPrices[0].Label);
+                            }
+                            @if (cardPrices.Count > 0 && !singlePrice)
+                            {
+                                @* Several prices: label at the start of each row, price at the end. *@
+                                <ul class="cs-price-rows">
+                                    @foreach (var price in cardPrices)
+                                    {
+                                        <li class="cs-price-row">
+                                            <span class="cs-price-label">@price.Label</span>
+                                            <span class="cs-product-price">
+                                                @if (!string.IsNullOrEmpty(price.OriginalPrice))
+                                                {
+                                                    <span class="cs-price-original">@price.OriginalPrice</span>
+                                                }
+                                                <span class="cs-price-row-current">@price.Price</span>
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            <div class="cs-product-footer @(singlePrice ? "" : "cs-product-footer-end")">
+                                @if (singlePrice)
                                 {
                                     <div class="cs-product-price">
-                                        <span class="cs-price-current">@product.Price</span>
-                                        @if (!string.IsNullOrEmpty(product.OriginalPrice))
+                                        <span class="cs-price-current">@cardPrices[0].Price</span>
+                                        @if (!string.IsNullOrEmpty(cardPrices[0].OriginalPrice))
                                         {
-                                            <span class="cs-price-original">@product.OriginalPrice</span>
+                                            <span class="cs-price-original">@cardPrices[0].OriginalPrice</span>
                                         }
                                     </div>
                                 }
@@ -210,8 +251,32 @@
     }
     .cs-price-original {
         font-size: 0.85rem;
-        color: #9ca3af;
+        color: rgb(var(--cs-muted));
         text-decoration: line-through;
+    }
+    .cs-product-footer-end { justify-content: flex-end; }
+    .cs-price-rows {
+        list-style: none;
+        margin: 0 0 1rem;
+        padding: 0;
+        border-top: 1px solid rgb(var(--cs-border));
+    }
+    .cs-price-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid rgb(var(--cs-border));
+    }
+    .cs-price-label {
+        font-size: 0.85rem;
+        color: rgb(var(--cs-muted));
+    }
+    .cs-price-row-current {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: rgb(var(--cs-ink));
     }
     .cs-product-btn {
         display: inline-block;

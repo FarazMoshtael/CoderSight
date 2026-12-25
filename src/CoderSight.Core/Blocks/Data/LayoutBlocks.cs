@@ -83,12 +83,32 @@ public class ProductCard
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
+    /// <summary>Single price. Used only when <see cref="Prices"/> has no rows; kept so older content still renders.</summary>
     public string? Price { get; set; }
     public string? OriginalPrice { get; set; }
+    /// <summary>One or more prices, each with a short description such as a size, weight or shot count.</summary>
+    public List<ProductPrice> Prices { get; set; } = [];
     public string? Badge { get; set; }
     public double Rating { get; set; }
     public string? LinkUrl { get; set; }
     public string? LinkText { get; set; }
+
+    /// <summary>The price rows to show: <see cref="Prices"/> rows that have a price, or the single price as one unlabelled row.</summary>
+    public IReadOnlyList<ProductPrice> GetDisplayPrices()
+    {
+        var rows = Prices.Where(p => !string.IsNullOrWhiteSpace(p.Price)).ToList();
+        if (rows.Count == 0 && !string.IsNullOrWhiteSpace(Price))
+            rows.Add(new ProductPrice { Price = Price, OriginalPrice = OriginalPrice });
+        return rows;
+    }
+}
+
+public class ProductPrice
+{
+    /// <summary>Short description of this price, e.g. "250 g", "Small" or "Double shot". Optional.</summary>
+    public string? Label { get; set; }
+    public string Price { get; set; } = string.Empty;
+    public string? OriginalPrice { get; set; }
 }
 
 [CmsBlock("HtmlEmbed", Icon = "code", Description = "Raw HTML, iframe, or widget embed", Category = "Layout")]
