@@ -17,55 +17,64 @@
             <ul class="grid grid-cols-1 @(Data.Columns >= 2 ? "md:grid-cols-2" : "") gap-x-14 border-t-2 border-brand-navy max-w-5xl mx-auto">
                 @foreach (var product in Data.Products)
                 {
-                    <li class="flex items-baseline gap-4 py-5 border-b border-brand-border">
-                        <div class="flex-1 min-w-0">
-                            <p class="text-lg font-bold text-brand-navy">
-                                @if (!string.IsNullOrEmpty(product.LinkUrl))
+                    <li class="flex items-start gap-4 py-5 border-b border-brand-border">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <button type="button" class="cs-preview-btn shrink-0" data-cs-preview="@product.ImageUrl">
+                                <img src="@product.ImageUrl" alt="@product.Title" loading="lazy"
+                                     class="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-brand border border-brand-border" />
+                            </button>
+                        }
+                        <div class="flex-1 min-w-0 flex items-baseline gap-4">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-lg font-bold text-brand-navy">
+                                    @if (!string.IsNullOrEmpty(product.LinkUrl))
+                                    {
+                                        <a href="@product.LinkUrl" class="hover:text-brand-blue">@product.Title</a>
+                                    }
+                                    else
+                                    {
+                                        @product.Title
+                                    }
+                                    @if (!string.IsNullOrEmpty(product.Badge))
+                                    {
+                                        <span class="ms-2 align-middle text-xs font-semibold text-brand-dark bg-brand-border/50 px-2.5 py-0.5 rounded-full">@product.Badge</span>
+                                    }
+                                </p>
+                                @if (!string.IsNullOrEmpty(product.Description))
                                 {
-                                    <a href="@product.LinkUrl" class="hover:text-brand-blue">@product.Title</a>
+                                    <p class="text-sm text-brand-slate leading-relaxed mt-1">@product.Description</p>
                                 }
-                                else
-                                {
-                                    @product.Title
-                                }
-                                @if (!string.IsNullOrEmpty(product.Badge))
-                                {
-                                    <span class="ms-2 align-middle text-xs font-semibold text-brand-dark bg-brand-border/50 px-2.5 py-0.5 rounded-full">@product.Badge</span>
-                                }
-                            </p>
-                            @if (!string.IsNullOrEmpty(product.Description))
+                            </div>
+                            @{ var listPrices = product.GetDisplayPrices(); }
+                            @if (listPrices.Count == 1 && string.IsNullOrWhiteSpace(listPrices[0].Label))
                             {
-                                <p class="text-sm text-brand-slate leading-relaxed mt-1">@product.Description</p>
+                                <p class="shrink-0 whitespace-nowrap font-bold text-brand-blue">
+                                    @listPrices[0].Price
+                                    @if (!string.IsNullOrEmpty(listPrices[0].OriginalPrice))
+                                    {
+                                        <span class="ms-1 text-xs font-normal text-brand-slate line-through">@listPrices[0].OriginalPrice</span>
+                                    }
+                                </p>
+                            }
+                            else if (listPrices.Count > 0)
+                            {
+                                @* Several prices: one "label  price" line each, stacked at the end of the row. *@
+                                <dl class="shrink-0 grid grid-cols-[auto_auto] gap-x-3.5 gap-y-0.5 items-baseline m-0">
+                                    @foreach (var price in listPrices)
+                                    {
+                                        <dt class="text-[13px] text-brand-slate whitespace-nowrap">@price.Label</dt>
+                                        <dd class="m-0 text-end whitespace-nowrap font-bold text-brand-blue">
+                                            @if (!string.IsNullOrEmpty(price.OriginalPrice))
+                                            {
+                                                <span class="me-1 text-xs font-normal text-brand-slate line-through">@price.OriginalPrice</span>
+                                            }
+                                            @price.Price
+                                        </dd>
+                                    }
+                                </dl>
                             }
                         </div>
-                        @{ var listPrices = product.GetDisplayPrices(); }
-                        @if (listPrices.Count == 1 && string.IsNullOrWhiteSpace(listPrices[0].Label))
-                        {
-                            <p class="shrink-0 whitespace-nowrap font-bold text-brand-blue">
-                                @listPrices[0].Price
-                                @if (!string.IsNullOrEmpty(listPrices[0].OriginalPrice))
-                                {
-                                    <span class="ms-1 text-xs font-normal text-brand-slate line-through">@listPrices[0].OriginalPrice</span>
-                                }
-                            </p>
-                        }
-                        else if (listPrices.Count > 0)
-                        {
-                            @* Several prices: one "label  price" line each, stacked at the end of the row. *@
-                            <dl class="shrink-0 grid grid-cols-[auto_auto] gap-x-3.5 gap-y-0.5 items-baseline m-0">
-                                @foreach (var price in listPrices)
-                                {
-                                    <dt class="text-[13px] text-brand-slate whitespace-nowrap">@price.Label</dt>
-                                    <dd class="m-0 text-end whitespace-nowrap font-bold text-brand-blue">
-                                        @if (!string.IsNullOrEmpty(price.OriginalPrice))
-                                        {
-                                            <span class="me-1 text-xs font-normal text-brand-slate line-through">@price.OriginalPrice</span>
-                                        }
-                                        @price.Price
-                                    </dd>
-                                }
-                            </dl>
-                        }
                     </li>
                 }
             </ul>
@@ -84,7 +93,9 @@
                         @if (!string.IsNullOrEmpty(product.ImageUrl))
                         {
                             <div class="cs-product-img-wrap">
-                                <img src="@product.ImageUrl" alt="@product.Title" class="cs-product-img" />
+                                <button type="button" class="cs-preview-btn w-full" data-cs-preview="@product.ImageUrl">
+                                    <img src="@product.ImageUrl" alt="@product.Title" class="cs-product-img" />
+                                </button>
                             </div>
                         }
                         <div class="cs-product-body">

@@ -160,3 +160,28 @@ function csToggleMenu() {
     if (iconHamburger) iconHamburger.classList.toggle('hidden', !isHidden);
     if (iconClose) iconClose.classList.toggle('hidden', isHidden);
 }
+
+// Click-to-preview: any element with data-cs-preview="<image url>" opens that image large over the page.
+// Esc, the close button or a click outside the image closes it. Delegated, so it also works after enhanced navigation.
+document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-cs-preview]');
+    if (!trigger) return;
+
+    var dialog = document.querySelector('dialog.cs-preview');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.className = 'cs-preview';
+        dialog.innerHTML = '<button type="button" class="cs-preview-close" aria-label="Close">\u00d7</button><img />';
+        dialog.addEventListener('click', function (ev) {
+            if (ev.target.tagName !== 'IMG') dialog.close();
+        });
+        document.body.appendChild(dialog);
+    }
+
+    var thumb = trigger.querySelector('img');
+    var full = dialog.querySelector('img');
+    full.src = trigger.getAttribute('data-cs-preview');
+    full.alt = thumb ? thumb.alt : '';
+    dialog.setAttribute('aria-label', full.alt);
+    dialog.showModal();
+});
