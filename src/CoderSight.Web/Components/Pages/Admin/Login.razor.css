@@ -1,0 +1,10 @@
+/* Scoped styles for the admin login page (Blazor CSS isolation). */
+
+input {
+    color: #000;
+    background-color: #fff;
+}
+
+input::placeholder {
+    color: #9ca3af;
+}
