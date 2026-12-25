@@ -341,6 +341,10 @@ else
         {
             RenderStringList(builder, instance, prop, prefix + label);
         }
+        else if (propType == typeof(List<CoderSight.Core.Blocks.Data.ProductPrice>))
+        {
+            RenderPriceRows(builder, instance, prop, prefix + label);
+        }
         else if (IsGenericList(propType))
         {
             RenderObjectList(builder, instance, prop, prefix + label);
@@ -506,6 +510,110 @@ else
             builder.CloseElement();
         }
 
+        builder.CloseElement();
+    }
+
+    // Product prices: one compact line per price (description | price | original price | remove).
+    private void RenderPriceRows(RenderTreeBuilder builder, object instance, PropertyInfo prop, string label)
+    {
+        if (prop.GetValue(instance) is not List<CoderSight.Core.Blocks.Data.ProductPrice> list)
+        {
+            list = [];
+            prop.SetValue(instance, list);
+        }
+
+        const string grid = "display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 2rem;gap:0.375rem;align-items:center";
+        const string inputClass = "w-full border border-gray-200 rounded px-2.5 py-1.5 text-sm bg-white focus:ring-brand-blue focus:border-brand-blue";
+
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "border border-gray-100 rounded-md p-3 bg-gray-50");
+
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "flex justify-between items-center mb-2");
+        builder.OpenElement(4, "span");
+        builder.AddAttribute(5, "class", "text-xs font-semibold text-gray-700 uppercase tracking-wider");
+        builder.AddContent(6, $"{label} ({list.Count})");
+        builder.CloseElement();
+        builder.OpenElement(7, "button");
+        builder.AddAttribute(8, "type", "button");
+        builder.AddAttribute(9, "class", "text-xs font-medium text-brand-blue border border-gray-200 bg-white rounded px-2.5 py-1 hover:text-blue-800");
+        builder.AddAttribute(10, "onclick", EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(this, () =>
+        {
+            list.Add(new CoderSight.Core.Blocks.Data.ProductPrice());
+            NotifyChanged();
+        }));
+        builder.AddContent(11, "+ Add price");
+        builder.CloseElement();
+        builder.CloseElement();
+
+        if (list.Count > 0)
+        {
+            builder.OpenElement(12, "div");
+            builder.AddAttribute(13, "style", grid);
+            builder.AddAttribute(14, "class", "text-[11px] font-medium text-gray-600 mb-1");
+            foreach (var heading in new[] { "Description", "Price", "Original price", "" })
+            {
+                builder.OpenElement(15, "span");
+                builder.AddContent(16, heading);
+                builder.CloseElement();
+            }
+            builder.CloseElement();
+        }
+
+        for (int idx = 0; idx < list.Count; idx++)
+        {
+            var row = list[idx];
+            var capturedIdx = idx;
+
+            builder.OpenElement(17, "div");
+            builder.SetKey(row);
+            builder.AddAttribute(18, "style", grid);
+            builder.AddAttribute(19, "class", "mb-1.5");
+
+            RenderPriceInput(builder, 20, inputClass, "Price description", "e.g. 250 g, Small", row.Label, v => row.Label = v);
+            RenderPriceInput(builder, 30, inputClass, "Price", "Price", row.Price, v => row.Price = v ?? "");
+            RenderPriceInput(builder, 40, inputClass, "Original price", "optional", row.OriginalPrice, v => row.OriginalPrice = v);
+
+            builder.OpenElement(50, "button");
+            builder.AddAttribute(51, "type", "button");
+            builder.AddAttribute(52, "aria-label", "Remove price");
+            builder.AddAttribute(53, "class", "text-red-500 hover:text-red-700 text-base leading-none h-8");
+            builder.AddAttribute(54, "onclick", EventCallback.Factory.Create<Microsoft.AspNetCore.Components.Web.MouseEventArgs>(this, () =>
+            {
+                if (capturedIdx < list.Count)
+                {
+                    list.RemoveAt(capturedIdx);
+                    NotifyChanged();
+                }
+            }));
+            builder.AddContent(55, "×");
+            builder.CloseElement();
+
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(60, "p");
+        builder.AddAttribute(61, "class", "text-[11px] text-gray-500 mt-1");
+        builder.AddContent(62, "Leave the description empty for one plain price. When this list has prices, the single Price fields above are ignored.");
+        builder.CloseElement();
+
+        builder.CloseElement();
+    }
+
+    private void RenderPriceInput(RenderTreeBuilder builder, int seq, string cssClass, string ariaLabel, string placeholder, string? value, Action<string?> set)
+    {
+        builder.OpenElement(seq, "input");
+        builder.AddAttribute(seq + 1, "type", "text");
+        builder.AddAttribute(seq + 2, "dir", "auto");
+        builder.AddAttribute(seq + 3, "class", cssClass);
+        builder.AddAttribute(seq + 4, "aria-label", ariaLabel);
+        builder.AddAttribute(seq + 5, "placeholder", placeholder);
+        builder.AddAttribute(seq + 6, "value", value ?? "");
+        builder.AddAttribute(seq + 7, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, e =>
+        {
+            set(e.Value?.ToString());
+            NotifyChanged();
+        }));
         builder.CloseElement();
     }
 
